@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="lime_500">#B2D44F</color>
+    <color name="lime_300">#CDE57F</color>
+    <color name="lime_100">#E7F6C4</color>
+    <color name="mint_surface">#F1FBE3</color>
+    <color name="ink">#111412</color>
+    <color name="white">#FFFFFF</color>
+    <color name="gray_text">#6B7566</color>
+    <color name="orange_alert">#F0603A</color>
+</resources>
