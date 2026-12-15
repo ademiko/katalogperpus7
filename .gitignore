@@ -1,0 +1,10 @@
+# Konfigurasi lokal berisi key rahasia Supabase & APP_TOKEN
+api/config.local.php
+.env
+.env.local
+
+# File sistem & IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
