@@ -2,6 +2,7 @@
 /**
  * POST /api/buku_ubah.php
  * Mengubah data buku yang sudah ada, dengan unggah foto sampul baru opsional.
+ * Khusus admin (header X-Admin-Token).
  */
 
 declare(strict_types=1);
@@ -9,6 +10,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/config.php';
 
 require_method('POST');
+require_admin();
 
 $input = get_request_input();
 $id = filter_var($input['id'] ?? null, FILTER_VALIDATE_INT);
@@ -16,7 +18,6 @@ if ($id === false || $id <= 0) {
     json_response(false, null, 'ID buku tidak valid', 422);
 }
 
-// Ambil data lama terlebih dahulu untuk verifikasi & penghapusan sampul lama
 [$getCode, $existingList] = sb_request('GET', "/rest/v1/buku?id=eq.$id&select=*");
 if ($getCode < 200 || $getCode >= 300 || !is_array($existingList)) {
     json_response(false, null, 'Gagal memeriksa data buku', 502);
@@ -26,7 +27,6 @@ if (empty($existingList)) {
 }
 $existing = $existingList[0];
 
-// Gabungkan nilai baru dengan nilai lama jika ada field yang tidak dikirim
 $merged = [
     'judul_buku'       => array_key_exists('judul_buku', $input) ? $input['judul_buku'] : $existing['judul_buku'],
     'tahun_terbit'     => array_key_exists('tahun_terbit', $input) ? $input['tahun_terbit'] : $existing['tahun_terbit'],
@@ -62,7 +62,6 @@ if ($patchCode < 200 || $patchCode >= 300 || !is_array($data) || empty($data[0])
     json_response(false, null, 'Gagal memperbarui data buku', 502);
 }
 
-// Hapus sampul lama jika berhasil diganti dengan foto baru
 if ($newFotoUrl !== null && !empty($existing['foto_sampul'])) {
     sb_delete_sampul((string)$existing['foto_sampul']);
 }

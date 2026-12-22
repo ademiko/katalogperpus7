@@ -2,6 +2,7 @@
 /**
  * POST /api/buku_tambah.php
  * Menambahkan buku baru beserta unggah foto sampul (opsional).
+ * Khusus admin (header X-Admin-Token).
  */
 
 declare(strict_types=1);
@@ -9,6 +10,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/config.php';
 
 require_method('POST');
+require_admin();
 
 $input = get_request_input();
 $validated = validate_buku_input($input);

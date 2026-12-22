@@ -24,7 +24,19 @@ if (!defined('APP_TOKEN')) {
     define('APP_TOKEN', (string)(getenv('KATALOGPERPUS_APP_TOKEN') ?: 'token-rahasia-aplikasi'));
 }
 
+// --- Akun admin (peran admin: tambah/ubah/hapus buku) ---
+if (!defined('ADMIN_USERNAME')) {
+    define('ADMIN_USERNAME', (string)(getenv('KATALOGPERPUS_ADMIN_USER') ?: 'admin@gmail.com'));
+}
+if (!defined('ADMIN_PASSWORD_HASH')) {
+    define('ADMIN_PASSWORD_HASH', (string)(getenv('KATALOGPERPUS_ADMIN_PASSWORD_HASH') ?: ''));
+}
+if (!defined('AUTH_SECRET')) {
+    define('AUTH_SECRET', (string)(getenv('KATALOGPERPUS_AUTH_SECRET') ?: ''));
+}
+
 const MAX_FOTO_BYTES = 2 * 1024 * 1024; // 2 MB
+const ADMIN_TOKEN_TTL = 12 * 3600;      // sesi admin berlaku 12 jam
 const ALLOWED_FOTO_MIME = [
     'image/jpeg' => '.jpg',
     'image/png'  => '.png',
@@ -220,6 +232,61 @@ function sb_delete_sampul(?string $url): void
         return;
     }
     sb_request('DELETE', '/storage/v1/object/sampul/' . rawurlencode($namaFile));
+}
+
+function b64url_encode(string $data): string
+{
+    return rtrim(strtr(base64_encode($data), '+/', '-_'), '=');
+}
+
+function b64url_decode(string $data)
+{
+    return base64_decode(strtr($data, '-_', '+/'), true);
+}
+
+function auth_configured(): bool
+{
+    return ADMIN_PASSWORD_HASH !== '' && strlen(AUTH_SECRET) >= 32;
+}
+
+function issue_admin_token(): array
+{
+    $exp = time() + ADMIN_TOKEN_TTL;
+    $payload = b64url_encode(json_encode(['role' => 'admin', 'exp' => $exp]));
+    $sig = b64url_encode(hash_hmac('sha256', $payload, AUTH_SECRET, true));
+    return [$payload . '.' . $sig, $exp];
+}
+
+function verify_admin_token(string $token): bool
+{
+    $parts = explode('.', $token);
+    if (count($parts) !== 2) {
+        return false;
+    }
+    [$payload, $sig] = $parts;
+    $expected = b64url_encode(hash_hmac('sha256', $payload, AUTH_SECRET, true));
+    if (!hash_equals($expected, $sig)) {
+        return false;
+    }
+    $json = b64url_decode($payload);
+    $data = is_string($json) ? json_decode($json, true) : null;
+    return is_array($data)
+        && ($data['role'] ?? '') === 'admin'
+        && (int)($data['exp'] ?? 0) > time();
+}
+
+function require_admin(): void
+{
+    if (!auth_configured()) {
+        json_response(false, null, 'Akun admin belum dikonfigurasi di server', 503);
+    }
+    $token = (string)($_SERVER['HTTP_X_ADMIN_TOKEN'] ?? '');
+    if ($token === '') {
+        json_response(false, null, 'Aksi ini hanya untuk admin. Silakan masuk sebagai admin.', 403);
+    }
+    if (!verify_admin_token($token)) {
+        json_response(false, null, 'Sesi admin tidak valid atau sudah berakhir. Silakan masuk ulang.', 401);
+    }
 }
 
 if (!defined('KATALOGPERPUS_SKIP_AUTH')) {
