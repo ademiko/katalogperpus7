@@ -1,5 +1,5 @@
 # Konfigurasi lokal berisi key rahasia Supabase & APP_TOKEN
-api/config.local.php
+backend/api/config.local.php
 .env
 .env.local
 
@@ -9,18 +9,19 @@ Thumbs.db
 .vscode/
 .idea/
 
-# Android & Gradle
+# Android & Gradle (frontend)
 *.iml
 .gradle
-/local.properties
 local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
-/build
-/captures
+.idea/caches
+.idea/libraries
+.idea/modules.xml
+.idea/workspace.xml
+.idea/navEditor.xml
+.idea/assetWizardSettings.xml
+frontend/build
+frontend/captures
+build/
+captures/
 .externalNativeBuild
 .cxx
