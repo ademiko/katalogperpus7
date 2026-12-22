@@ -17,7 +17,7 @@
         android:textColor="@color/ink"
         android:textSize="24sp"
         android:textStyle="bold"
-        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/btnKeluar"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
@@ -29,9 +29,23 @@
         android:text="Katalog koleksi &amp; stok buku"
         android:textColor="@color/gray_text"
         android:textSize="14sp"
-        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/btnKeluar"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/tvHeaderTitle" />
+
+    <!-- Tombol peran: Admin = "Keluar", Pengunjung = "Masuk Admin" -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnKeluar"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:layout_width="wrap_content"
+        android:layout_height="40dp"
+        android:text="Keluar"
+        android:textAllCaps="false"
+        android:textColor="@color/ink"
+        android:textSize="13sp"
+        android:textStyle="bold"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
     <!-- Search Input Field -->
     <com.google.android.material.card.MaterialCardView

@@ -11,9 +11,12 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.katalogperpus7.R
+import com.example.katalogperpus7.data.session.SessionManager
 import com.example.katalogperpus7.databinding.ActivityMainBinding
 import com.example.katalogperpus7.ui.detail.DetailBukuActivity
 import com.example.katalogperpus7.ui.form.FormBukuActivity
+import com.example.katalogperpus7.ui.login.LoginActivity
+import com.example.katalogperpus7.ui.splash.SplashActivity
 
 class MainActivity : AppCompatActivity() {
 
@@ -35,7 +38,18 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        applyRoleUi()
         viewModel.loadBuku()
+    }
+
+    /** Admin: bisa tambah buku dan keluar. Pengunjung: hanya melihat, bisa pindah ke login admin. */
+    private fun applyRoleUi() {
+        val isAdmin = SessionManager.isAdmin
+        binding.tvHeaderTitle.text = if (isAdmin) "Halo, Admin" else "Halo, Pengunjung"
+        binding.tvHeaderSubtitle.text =
+            if (isAdmin) "Kelola koleksi & stok buku" else "Lihat koleksi & stok buku"
+        binding.btnTambah.visibility = if (isAdmin) View.VISIBLE else View.GONE
+        binding.btnKeluar.text = if (isAdmin) "Keluar" else "Masuk Admin"
     }
 
     private fun setupRecyclerView() {
@@ -55,8 +69,21 @@ class MainActivity : AppCompatActivity() {
         }
 
         binding.btnTambah.setOnClickListener {
+            if (!SessionManager.isAdmin) return@setOnClickListener
             val intent = Intent(this, FormBukuActivity::class.java)
             startActivity(intent)
+        }
+
+        binding.btnKeluar.setOnClickListener {
+            if (SessionManager.isAdmin) {
+                SessionManager.logout()
+                val intent = Intent(this, SplashActivity::class.java).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                }
+                startActivity(intent)
+            } else {
+                startActivity(Intent(this, LoginActivity::class.java))
+            }
         }
 
         binding.etSearch.addTextChangedListener(object : TextWatcher {
@@ -127,7 +154,9 @@ class MainActivity : AppCompatActivity() {
                     binding.tvEmptySubtitle.text = "Tidak ada buku yang cocok dengan '${viewModel.currentQuery}'"
                 } else {
                     binding.tvEmptyTitle.text = "Belum Ada Buku"
-                    binding.tvEmptySubtitle.text = "Ketuk 'Tambah Buku' untuk menambahkan koleksi baru."
+                    binding.tvEmptySubtitle.text =
+                        if (SessionManager.isAdmin) "Ketuk 'Tambah Buku' untuk menambahkan koleksi baru."
+                        else "Koleksi buku akan tampil di sini."
                 }
             } else {
                 binding.layoutEmpty.visibility = View.GONE

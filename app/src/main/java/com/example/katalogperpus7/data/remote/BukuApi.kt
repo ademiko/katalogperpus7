@@ -2,8 +2,10 @@ package com.example.katalogperpus7.data.remote
 
 import com.example.katalogperpus7.data.model.ApiResponse
 import com.example.katalogperpus7.data.model.Buku
+import com.example.katalogperpus7.data.model.LoginData
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
+import retrofit2.Response
 import retrofit2.http.Field
 import retrofit2.http.FormUrlEncoded
 import retrofit2.http.GET
@@ -13,6 +15,13 @@ import retrofit2.http.Part
 import retrofit2.http.Query
 
 interface BukuApi {
+
+    @FormUrlEncoded
+    @POST("auth_login.php")
+    suspend fun login(
+        @Field("username") username: String,
+        @Field("password") password: String
+    ): Response<ApiResponse<LoginData>>
 
     @GET("buku_list.php")
     suspend fun getDaftarBuku(

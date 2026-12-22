@@ -1,5 +1,7 @@
 package com.example.katalogperpus7.ui.form
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
@@ -7,9 +9,11 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import com.bumptech.glide.Glide
 import com.example.katalogperpus7.R
+import com.example.katalogperpus7.data.session.SessionManager
 import com.example.katalogperpus7.databinding.ActivityFormBukuBinding
 import java.io.File
 
@@ -33,8 +37,26 @@ class FormBukuActivity : AppCompatActivity() {
         }
     }
 
+    private val requestCameraPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        if (isGranted) {
+            launchCamera()
+        } else {
+            Toast.makeText(this, "Izin kamera diperlukan untuk mengambil foto sampul", Toast.LENGTH_SHORT).show()
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        // Form tambah/ubah khusus admin.
+        if (!SessionManager.isAdmin) {
+            Toast.makeText(this, "Fitur ini hanya untuk admin", Toast.LENGTH_SHORT).show()
+            finish()
+            return
+        }
+
         binding = ActivityFormBukuBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
@@ -85,6 +107,14 @@ class FormBukuActivity : AppCompatActivity() {
     }
 
     private fun openCamera() {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+            launchCamera()
+        } else {
+            requestCameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+        }
+    }
+
+    private fun launchCamera() {
         try {
             val photoFile = File.createTempFile("sampul_", ".jpg", cacheDir)
             viewModel.capturedPhotoFile = photoFile

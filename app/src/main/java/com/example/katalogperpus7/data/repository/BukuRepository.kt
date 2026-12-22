@@ -7,8 +7,11 @@ import android.graphics.Matrix
 import androidx.exifinterface.media.ExifInterface
 import com.example.katalogperpus7.data.model.ApiResponse
 import com.example.katalogperpus7.data.model.Buku
+import com.example.katalogperpus7.data.model.LoginData
 import com.example.katalogperpus7.data.remote.ApiClient
 import com.example.katalogperpus7.data.remote.BukuApi
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
@@ -32,7 +35,7 @@ class BukuRepository(
                 Result.failure(Exception(response.pesan ?: "Gagal memuat daftar buku"))
             }
         } catch (e: Exception) {
-            Result.failure(e)
+            Result.failure(Exception(e.toUserMessage()))
         }
     }
 
@@ -45,7 +48,7 @@ class BukuRepository(
                 Result.failure(Exception(response.pesan ?: "Buku tidak ditemukan"))
             }
         } catch (e: Exception) {
-            Result.failure(e)
+            Result.failure(Exception(e.toUserMessage()))
         }
     }
 
@@ -75,7 +78,7 @@ class BukuRepository(
                 Result.failure(Exception(response.pesan ?: "Gagal menambah buku"))
             }
         } catch (e: Exception) {
-            Result.failure(e)
+            Result.failure(Exception(e.toUserMessage()))
         }
     }
 
@@ -107,7 +110,7 @@ class BukuRepository(
                 Result.failure(Exception(response.pesan ?: "Gagal memperbarui buku"))
             }
         } catch (e: Exception) {
-            Result.failure(e)
+            Result.failure(Exception(e.toUserMessage()))
         }
     }
 
@@ -120,8 +123,29 @@ class BukuRepository(
                 Result.failure(Exception(response.pesan ?: "Gagal menghapus buku"))
             }
         } catch (e: Exception) {
-            Result.failure(e)
+            Result.failure(Exception(e.toUserMessage()))
         }
+    }
+
+    suspend fun login(username: String, password: String): Result<LoginData> = withContext(Dispatchers.IO) {
+        try {
+            val response = api.login(username, password)
+            val body = response.body() ?: parseErrorBody(response.errorBody()?.string())
+            val data = body?.data
+            if (response.isSuccessful && body?.status == true && data != null) {
+                Result.success(data)
+            } else {
+                Result.failure(Exception(body?.pesan ?: "Login gagal (HTTP ${response.code()})"))
+            }
+        } catch (e: Exception) {
+            Result.failure(Exception(e.toUserMessage()))
+        }
+    }
+
+    private fun parseErrorBody(raw: String?): ApiResponse<LoginData>? = try {
+        Gson().fromJson(raw, object : TypeToken<ApiResponse<LoginData>>() {}.type)
+    } catch (ignored: Exception) {
+        null
     }
 
     private fun compressAndRotateImage(context: Context, file: File): File {

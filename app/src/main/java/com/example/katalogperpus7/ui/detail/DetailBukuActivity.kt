@@ -9,6 +9,7 @@ import androidx.appcompat.app.AppCompatActivity
 import com.bumptech.glide.Glide
 import com.example.katalogperpus7.R
 import com.example.katalogperpus7.data.model.Buku
+import com.example.katalogperpus7.data.session.SessionManager
 import com.example.katalogperpus7.databinding.ActivityDetailBukuBinding
 import com.example.katalogperpus7.ui.form.FormBukuActivity
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -45,9 +46,15 @@ class DetailBukuActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        applyRoleUi()
         if (bukuId > 0) {
             viewModel.loadDetail(bukuId)
         }
+    }
+
+    /** Tombol Ubah/Hapus hanya untuk admin; pengunjung hanya melihat detail. */
+    private fun applyRoleUi() {
+        binding.layoutActions.visibility = if (SessionManager.isAdmin) View.VISIBLE else View.GONE
     }
 
     private fun setupListeners() {
@@ -56,6 +63,7 @@ class DetailBukuActivity : AppCompatActivity() {
         }
 
         binding.btnUbah.setOnClickListener {
+            if (!SessionManager.isAdmin) return@setOnClickListener
             val intent = Intent(this, FormBukuActivity::class.java).apply {
                 putExtra(FormBukuActivity.EXTRA_BUKU_ID, bukuId)
             }
@@ -63,6 +71,7 @@ class DetailBukuActivity : AppCompatActivity() {
         }
 
         binding.btnHapus.setOnClickListener {
+            if (!SessionManager.isAdmin) return@setOnClickListener
             showDeleteConfirmationDialog()
         }
     }

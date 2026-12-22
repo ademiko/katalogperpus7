@@ -1,5 +1,6 @@
 package com.example.katalogperpus7.data.remote
 
+import com.example.katalogperpus7.data.session.SessionManager
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
@@ -15,14 +16,28 @@ object ApiClient {
     const val APP_TOKEN = "token-rahasia-aplikasi"
 
     private val authInterceptor = Interceptor { chain ->
-        val request = chain.request().newBuilder()
+        val builder = chain.request().newBuilder()
             .addHeader("X-App-Token", APP_TOKEN)
-            .build()
-        chain.proceed(request)
+
+        // Admin mengirim token sesi; pengunjung tidak mengirim apa pun.
+        val adminToken = SessionManager.adminToken
+        if (adminToken != null) {
+            builder.addHeader("X-Admin-Token", adminToken)
+        }
+
+        val response = chain.proceed(builder.build())
+
+        // Server menolak token admin (kedaluwarsa/tidak valid): hapus sesi agar aplikasi kembali ke mode pengunjung.
+        if (response.code == 401 && adminToken != null) {
+            SessionManager.logout()
+        }
+        response
     }
 
     private val loggingInterceptor = HttpLoggingInterceptor().apply {
-        level = HttpLoggingInterceptor.Level.BODY
+        level = HttpLoggingInterceptor.Level.HEADERS
+        redactHeader("X-App-Token")
+        redactHeader("X-Admin-Token")
     }
 
     private val okHttpClient = OkHttpClient.Builder()
