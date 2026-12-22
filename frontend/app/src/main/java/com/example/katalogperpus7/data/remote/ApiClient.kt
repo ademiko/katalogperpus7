@@ -12,7 +12,7 @@ object ApiClient {
 
     // 10.0.2.2 mewakili localhost PC dari dalam emulator Android.
     // Jika diuji di HP fisik, ganti dengan IP lokal Wi-Fi PC Anda (misal: "http://192.168.1.10/katalogperpus/api/")
-    var BASE_URL = "http://10.0.2.2/katalogperpus/api/"
+    var BASE_URL = "http://192.168.1.21/katalogperpus/api/"
     const val APP_TOKEN = "token-rahasia-aplikasi"
 
     private val authInterceptor = Interceptor { chain ->
