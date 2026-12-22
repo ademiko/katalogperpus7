@@ -94,7 +94,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
-                            android:text="Ketuk untuk potret sampul (Kamera)"
+                            android:text="Ketuk untuk foto sampul (Kamera / Galeri)"
                             android:textColor="@color/ink"
                             android:textSize="14sp"
                             android:textStyle="bold" />

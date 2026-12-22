@@ -15,7 +15,9 @@ import com.bumptech.glide.Glide
 import com.example.katalogperpus7.R
 import com.example.katalogperpus7.data.session.SessionManager
 import com.example.katalogperpus7.databinding.ActivityFormBukuBinding
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.io.File
+import java.io.FileOutputStream
 
 class FormBukuActivity : AppCompatActivity() {
 
@@ -34,6 +36,14 @@ class FormBukuActivity : AppCompatActivity() {
     ) { success ->
         if (success && viewModel.capturedPhotoFile != null) {
             displayPhotoPreview(viewModel.capturedPhotoFile)
+        }
+    }
+
+    private val selectGalleryLauncher = registerForActivityResult(
+        ActivityResultContracts.GetContent()
+    ) { uri: Uri? ->
+        if (uri != null) {
+            handleGalleryUri(uri)
         }
     }
 
@@ -80,11 +90,11 @@ class FormBukuActivity : AppCompatActivity() {
         }
 
         binding.cardFoto.setOnClickListener {
-            openCamera()
+            showImageSourceDialog()
         }
 
         binding.btnFotoUlang.setOnClickListener {
-            openCamera()
+            showImageSourceDialog()
         }
 
         binding.btnMinus.setOnClickListener {
@@ -103,6 +113,38 @@ class FormBukuActivity : AppCompatActivity() {
             val judul = binding.etJudul.text.toString()
             val tahunStr = binding.etTahun.text.toString()
             viewModel.validateAndSave(this, judul, tahunStr, currentStok)
+        }
+    }
+
+    private fun showImageSourceDialog() {
+        val options = arrayOf("Ambil Foto (Kamera)", "Pilih dari Galeri")
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Pilih Sumber Foto Sampul")
+            .setItems(options) { _, which ->
+                when (which) {
+                    0 -> openCamera()
+                    1 -> openGallery()
+                }
+            }
+            .show()
+    }
+
+    private fun openGallery() {
+        selectGalleryLauncher.launch("image/*")
+    }
+
+    private fun handleGalleryUri(uri: Uri) {
+        try {
+            val tempFile = File.createTempFile("sampul_gallery_", ".jpg", cacheDir)
+            contentResolver.openInputStream(uri)?.use { inputStream ->
+                FileOutputStream(tempFile).use { outputStream ->
+                    inputStream.copyTo(outputStream)
+                }
+            }
+            viewModel.capturedPhotoFile = tempFile
+            displayPhotoPreview(tempFile)
+        } catch (e: Exception) {
+            Toast.makeText(this, "Gagal mengambil foto dari galeri: ${e.localizedMessage}", Toast.LENGTH_SHORT).show()
         }
     }
 
